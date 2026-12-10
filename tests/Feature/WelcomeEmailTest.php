@@ -103,9 +103,11 @@ class WelcomeEmailTest extends TestCase
     public function test_tampered_link_is_rejected(): void
     {
         $user = User::factory()->create();
+        $other = User::factory()->create();
         $url = WelcomeNotification::urlFor($user);
 
-        $this->get(str_replace('/welcome/'.$user->id.'/', '/welcome/'.($user->id + 1).'/', $url))
+        // Someone else's account, same signature: refused.
+        $this->get(str_replace('/welcome/'.$user->id.'/', '/welcome/'.$other->id.'/', $url))
             ->assertForbidden();
     }
 }

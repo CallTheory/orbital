@@ -180,10 +180,11 @@ export type StepTestResult = {
         method?: string;
         url?: string;
         response?: { status: number; body: string };
+        summary?: string;
     };
 };
 
-/** Run one email / web-call step now, with sample field values. */
+/** Run one email / web-call step now, or preview a summary, with sample field values. */
 export function testStep(
     orchestrationId: number,
     payload: { intake_goal_key: string; step_params: Record<string, unknown>; fields: Record<string, string> },

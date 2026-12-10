@@ -76,6 +76,8 @@
     <p class="orbital-step-test__hint">
         {#if primitiveKey === 'send_email'}
             Sends this email now, as configured above, using these field values. The subject is marked "[Test]".
+        {:else if primitiveKey === 'save_summary'}
+            Shows the summary these field values would save on the message. Nothing is saved.
         {:else}
             Makes this web call now, as configured above, using these field values.
         {/if}
@@ -94,7 +96,7 @@
         <button class="orbital-btn" onclick={() => fields.push({ key: '', value: '' })}>+ Add field</button>
         <span style="flex: 1;"></span>
         <button class="orbital-btn is-primary" onclick={run} disabled={running}>
-            {running ? 'Running…' : primitiveKey === 'send_email' ? 'Send test email' : 'Send test request'}
+            {running ? 'Running…' : primitiveKey === 'send_email' ? 'Send test email' : primitiveKey === 'save_summary' ? 'Preview summary' : 'Send test request'}
         </button>
     </div>
 
@@ -108,6 +110,11 @@
                 <div>Outgoing mail isn't set up (Platform Settings → Mail), so this email was only written to the log.</div>
             {/if}
         </div>
+        {#if result.preview.summary !== undefined}
+            <dl class="orbital-step-test__preview">
+                <dt>Summary</dt><dd><pre>{result.preview.summary || '(empty — no fields given)'}</pre></dd>
+            </dl>
+        {/if}
         {#if result.preview.to || result.preview.url}
             <dl class="orbital-step-test__preview">
                 {#if result.preview.to}

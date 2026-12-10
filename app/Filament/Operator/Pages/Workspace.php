@@ -326,6 +326,7 @@ class Workspace extends Page implements HasTable
                 Tables\Columns\TextColumn::make('reason')
                     ->label('Message')
                     ->limit(80)
+                    ->tooltip(fn (Message $record): ?string => $record->summary)
                     ->wrap()
                     ->searchable()
                     // A partial has to be visibly different in the list,
@@ -358,6 +359,19 @@ class Workspace extends Page implements HasTable
                     }),
             ])
             ->actions([
+                Action::make('view')
+                    ->label('View')
+                    ->icon('heroicon-m-eye')
+                    ->color('gray')
+                    ->modalHeading(fn (Message $record) => 'Message from '.($record->caller_name ?: 'unknown caller'))
+                    ->modalContent(fn (Message $record) => view('filament.operator.message-summary', ['message' => $record]))
+                    ->modalSubmitAction(false)
+                    ->modalCancelActionLabel('Close')
+                    ->mountUsing(function (Message $record): void {
+                        if ($record->status === Message::STATUS_NEW) {
+                            $record->update(['status' => Message::STATUS_READ]);
+                        }
+                    }),
                 Action::make('mark_read')
                     ->label('Mark Read')
                     ->icon('heroicon-m-check')

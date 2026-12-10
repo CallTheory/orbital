@@ -10,6 +10,7 @@ use App\Models\ClientWebEndpoint;
 use App\Models\Extension;
 use App\Models\IntakeFlow;
 use App\Models\IntakeFlowStep;
+use App\Services\Messages\MessageSummaryBuilder;
 use App\Services\Messages\PartialMessagePolicy;
 use App\Services\Messages\SessionMessageWriter;
 use DateTimeImmutable;
@@ -38,7 +39,7 @@ use Throwable;
 class PostCallActions
 {
     /** Primitives Orbital runs after the call, not the AI. */
-    public const ACTION_KEYS = ['send_email', 'web_call'];
+    public const ACTION_KEYS = ['send_email', 'web_call', 'save_summary'];
 
     private const MAX_FLOWS = 25;
 
@@ -218,6 +219,16 @@ class PostCallActions
     }
 
     /** @return array<string, mixed> */
+    /**
+     * The slots + call metadata templates are rendered against.
+     *
+     * @return array<string, mixed>
+     */
+    public function contextFor(CallSessionState $state): array
+    {
+        return $this->context($state);
+    }
+
     private function context(CallSessionState $state): array
     {
         $captured = array_filter($this->messages->normalise($state), fn ($v) => $v !== null);
@@ -248,7 +259,7 @@ class PostCallActions
 
         try {
             $preview = [];
-            $detail = $this->perform($key, $params, $state->team_id, $context, $preview);
+            $detail = $this->perform($key, $params, $state->team_id, $context, $preview, state: $state);
             $result += ['ok' => true, 'detail' => $detail];
             Log::info('post-call action ran', $result + ['session_key' => $state->session_key]);
         } catch (Throwable $e) {
@@ -264,11 +275,12 @@ class PostCallActions
      * @param  array<string, mixed>  $context
      * @param  array<string, mixed>  $preview  filled with what was sent
      */
-    private function perform(string $key, array $params, ?int $teamId, array $context, array &$preview, bool $test = false): string
+    private function perform(string $key, array $params, ?int $teamId, array $context, array &$preview, bool $test = false, ?CallSessionState $state = null): string
     {
         return match ($key) {
             'send_email' => $this->sendEmail($params, $context, $preview, $test),
             'web_call' => $this->webCall($params, $teamId, $context, $preview),
+            'save_summary' => $this->saveSummary($params, $context, $preview, $state),
             default => throw new RuntimeException("{$key} isn't a post-call action"),
         };
     }
@@ -305,6 +317,35 @@ class PostCallActions
      * @param  array<string, mixed>  $context
      * @param  array<string, mixed>  $preview
      */
+    /**
+     * Save Summary: fill in the template and store it on the call's
+     * message. The message writer already does this as fields arrive;
+     * this final pass catches anything captured right at hangup. A
+     * test run only returns the preview.
+     */
+    private function saveSummary(array $params, array $context, array &$preview, ?CallSessionState $state): string
+    {
+        $builder = app(MessageSummaryBuilder::class);
+        $template = trim((string) ($params['summary_template'] ?? ''));
+        $summary = $template !== ''
+            ? $builder->render($template, $context)
+            : $builder->defaultSummary($context['slots'] ?? []);
+        $preview = ['summary' => $summary];
+
+        if ($state === null) {
+            return 'preview only';
+        }
+
+        $message = $this->messages->messageFor($state);
+        if ($message === null) {
+            return 'no message was saved for this call';
+        }
+
+        $message->forceFill(['summary' => $summary === '' ? null : $summary])->save();
+
+        return 'saved on message #'.$message->id;
+    }
+
     private function webCall(array $params, ?int $teamId, array $context, array &$preview): string
     {
         $endpoint = ClientWebEndpoint::withoutGlobalScopes()

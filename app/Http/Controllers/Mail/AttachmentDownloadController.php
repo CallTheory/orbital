@@ -73,7 +73,7 @@ class AttachmentDownloadController extends Controller
         $user = $request->user();
         abort_unless($user !== null, 401);
         abort_unless(
-            method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin(),
+            method_exists($user, 'canManagePlatform') && $user->canManagePlatform(),
             403,
         );
 
@@ -93,7 +93,7 @@ class AttachmentDownloadController extends Controller
      */
     private function authorizeAccess(User $user, EmailAttachment $attachment): void
     {
-        if (method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin()) {
+        if (method_exists($user, 'canManagePlatform') && $user->canManagePlatform()) {
             return;
         }
 

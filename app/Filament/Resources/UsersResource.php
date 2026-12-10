@@ -20,6 +20,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -59,22 +60,65 @@ class UsersResource extends Resource
 
     public static function canViewAny(): bool
     {
-        return auth()->user()?->isSuperAdmin() ?? false;
+        return auth()->user()?->canManagePlatform() ?? false;
     }
 
     public static function canCreate(): bool
     {
-        return auth()->user()?->isSuperAdmin() ?? false;
+        return auth()->user()?->canManagePlatform() ?? false;
     }
 
     public static function canEdit($record): bool
     {
-        return auth()->user()?->isSuperAdmin() ?? false;
+        return self::actorCanManage($record);
     }
 
     public static function canDelete($record): bool
     {
-        return auth()->user()?->isSuperAdmin() ?? false;
+        return self::actorCanManage($record) && $record?->getKey() !== auth()->id();
+    }
+
+    /**
+     * Managers see every staff member but can only change those below
+     * them (see User::canManageUser).
+     */
+    public static function actorCanManage(mixed $record): bool
+    {
+        $actor = auth()->user();
+        if (! $actor instanceof User || ! $actor->canManagePlatform()) {
+            return false;
+        }
+
+        return ! $record instanceof User || $actor->canManageUser($record);
+    }
+
+    /**
+     * Platform role names the signed-in user may assign, as select
+     * options.
+     *
+     * @return array<string, string>
+     */
+    public static function assignableRoleOptions(): array
+    {
+        $names = Role::query()
+            ->whereNull('team_id')
+            ->orderBy('name')
+            ->pluck('name')
+            ->all();
+
+        $actor = auth()->user();
+        $allowed = $actor instanceof User ? $actor->assignablePlatformRoles($names) : [];
+
+        return array_combine($allowed, $allowed) ?: [];
+    }
+
+    /**
+     * Server-side check behind the role select: a manager who crafts a
+     * request for super_admin or manager gets a 403, not a promotion.
+     */
+    public static function authorizeRoleAssignment(string $roleName): void
+    {
+        abort_unless(array_key_exists($roleName, self::assignableRoleOptions()), 403, 'You can\'t assign that role.');
     }
 
     /**
@@ -128,18 +172,23 @@ class UsersResource extends Resource
                                         ->maxLength(255),
                                     Forms\Components\Select::make('role')
                                         ->label('Role')
-                                        ->options(fn () => Role::query()
-                                            ->whereNull('team_id')
-                                            ->orderBy('name')
-                                            ->pluck('name', 'name')
-                                            ->all())
+                                        ->options(fn () => self::assignableRoleOptions())
                                         ->required()
                                         ->searchable()
                                         ->helperText('Manage available roles in Platform → Roles.')
                                         ->dehydrated(false),
+                                    Forms\Components\Checkbox::make('send_welcome_email')
+                                        ->label('Send welcome email')
+                                        ->helperText('Emails them a link to choose their own password (good for 7 days). Untick to set a password yourself.')
+                                        ->default(true)
+                                        ->live()
+                                        ->dehydrated(false)
+                                        ->visibleOn('create')
+                                        ->columnSpanFull(),
                                     Forms\Components\TextInput::make('password')
                                         ->password()
                                         ->notALogin()
+                                        ->visible(fn (string $operation, Get $get): bool => $operation !== 'create' || ! $get('send_welcome_email'))
                                         ->helperText('Leave blank to generate a random password.')
                                         ->dehydrated(fn ($state) => filled($state))
                                         ->revealable(),
@@ -264,6 +313,7 @@ class UsersResource extends Resource
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->checkIfRecordIsSelectableUsing(fn (User $record): bool => self::actorCanManage($record) && $record->getKey() !== auth()->id())
             ->actions([
                 EditAction::make(),
             ])
@@ -280,7 +330,7 @@ class UsersResource extends Resource
                         ->action(function (Collection $records) {
                             $sent = 0;
                             $failed = 0;
-                            foreach ($records as $user) {
+                            foreach ($records->filter(fn (User $u) => self::actorCanManage($u)) as $user) {
                                 $status = Password::broker()->sendResetLink(['email' => $user->email]);
                                 $status === Password::RESET_LINK_SENT ? $sent++ : $failed++;
                             }
@@ -302,7 +352,7 @@ class UsersResource extends Resource
                         ->action(function (Collection $records) {
                             $disabler = app(DisableTwoFactorAuthentication::class);
                             $reset = 0;
-                            foreach ($records as $user) {
+                            foreach ($records->filter(fn (User $u) => self::actorCanManage($u)) as $user) {
                                 if (! is_null($user->two_factor_secret)) {
                                     $disabler($user);
                                     $reset++;

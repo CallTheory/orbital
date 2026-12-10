@@ -112,7 +112,7 @@ class OperatorPanelProvider extends PanelProvider
                     ->url(fn () => url('/admin'))
                     ->icon('heroicon-o-cog-6-tooth')
                     ->sort(10)
-                    ->visible(fn () => auth()->user()?->isSuperAdmin() ?? false),
+                    ->visible(fn () => auth()->user()?->canManagePlatform() ?? false),
                 MenuItem::make()
                     ->label('Customer Portal')
                     ->url(fn () => url('/portal'))

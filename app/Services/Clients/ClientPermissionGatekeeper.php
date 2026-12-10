@@ -130,7 +130,7 @@ class ClientPermissionGatekeeper
     public function setTenantAllowList(Team $team, array $permissions): void
     {
         $user = auth()->user();
-        abort_unless($user?->isSuperAdmin(), 403, 'Only super-admins can set the client allow-list.');
+        abort_unless($user?->canManagePlatform(), 403, 'Only super admins and managers can set the client allow-list.');
 
         // Strip platform-only permissions defensively.
         $safe = array_values(array_diff($permissions, self::PLATFORM_ONLY));

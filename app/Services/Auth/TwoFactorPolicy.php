@@ -142,7 +142,7 @@ class TwoFactorPolicy
     public function securityUrlFor(User $user): string
     {
         $panel = match (true) {
-            method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin() => 'admin',
+            method_exists($user, 'canManagePlatform') && $user->canManagePlatform() => 'admin',
             method_exists($user, 'hasAnyPlatformRole') && $user->hasAnyPlatformRole() => 'operator',
             default => 'portal',
         };

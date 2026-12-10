@@ -47,7 +47,7 @@ class UnroutedMail extends Page implements HasTable
 
     public static function canAccess(): bool
     {
-        return auth()->user()?->isSuperAdmin() ?? false;
+        return auth()->user()?->canManagePlatform() ?? false;
     }
 
     public static function getNavigationBadge(): ?string

@@ -23,7 +23,7 @@ trait BelongsToTeam
             // sub-pages to drill into specific clients, which scope queries via
             // the relationship — not via auth context. Filtering super-admins
             // by their own personal team would hide client data they need to see.
-            if ($user->isSuperAdmin()) {
+            if ($user->canManagePlatform()) {
                 return;
             }
 
@@ -41,7 +41,7 @@ trait BelongsToTeam
             // via the relationship parent or the form picker.
             if (! $model->team_id && auth()->check()) {
                 $user = auth()->user();
-                if (! $user->isSuperAdmin() && $user->currentTeam) {
+                if (! $user->canManagePlatform() && $user->currentTeam) {
                     $model->team_id = $user->currentTeam->id;
                 }
             }
@@ -61,7 +61,7 @@ trait BelongsToTeam
     public static function withoutTeamScope(): Builder
     {
         $user = auth()->user();
-        abort_unless($user?->isSuperAdmin(), 403, 'Cross-client queries are super-admin only.');
+        abort_unless($user?->canManagePlatform(), 403, 'Cross-client queries are for super admins and managers only.');
 
         return static::query()->withoutGlobalScope('team');
     }

@@ -24,7 +24,7 @@ class SaveOrchestrationRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->isSuperAdmin() ?? false;
+        return $this->user()?->canManagePlatform() ?? false;
     }
 
     public function rules(): array

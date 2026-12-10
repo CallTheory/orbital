@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Support\ManagerRole;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
 /**
- * Seeds the three team-less platform-staff roles:
+ * Seeds the four team-less platform-staff roles:
  *   - super_admin  — configures everything, sees every tenant
  *   - operator     — takes calls via the softphone
+ *   - manager      — runs the business (clients, staff, AI, call history)
+ *                    but not the technical settings; see ManagerRole
  *   - supervisor   — monitors operators (future; same perms as operator for now)
  *
  * Every role on this installation that represents "platform staff" lives here.
@@ -36,6 +39,9 @@ class SuperAdminRoleSeeder extends Seeder
                 $superAdmin->update(['color' => '#dc2626']);
             }
             $superAdmin->syncPermissions(Permission::where('guard_name', 'web')->get());
+
+            // manager — everything but the technician's tools
+            ManagerRole::ensure();
 
             // operator — softphone + read-only telephony context for their active call
             $operator = Role::firstOrCreate(

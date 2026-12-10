@@ -23,7 +23,7 @@ trait ClientResourcePolicy
 
     public function viewAny(User $user): bool
     {
-        if ($user->isSuperAdmin()) {
+        if ($user->canManagePlatform()) {
             return true;
         }
 
@@ -32,7 +32,7 @@ trait ClientResourcePolicy
 
     public function view(User $user, Model $record): bool
     {
-        if ($user->isSuperAdmin()) {
+        if ($user->canManagePlatform()) {
             return true;
         }
         if (! $this->sameTenant($user, $record)) {
@@ -44,7 +44,7 @@ trait ClientResourcePolicy
 
     public function create(User $user): bool
     {
-        if ($user->isSuperAdmin()) {
+        if ($user->canManagePlatform()) {
             return true;
         }
 
@@ -53,7 +53,7 @@ trait ClientResourcePolicy
 
     public function update(User $user, Model $record): bool
     {
-        if ($user->isSuperAdmin()) {
+        if ($user->canManagePlatform()) {
             return true;
         }
         if (! $this->sameTenant($user, $record)) {
@@ -65,7 +65,7 @@ trait ClientResourcePolicy
 
     public function delete(User $user, Model $record): bool
     {
-        if ($user->isSuperAdmin()) {
+        if ($user->canManagePlatform()) {
             return true;
         }
         if (! $this->sameTenant($user, $record)) {

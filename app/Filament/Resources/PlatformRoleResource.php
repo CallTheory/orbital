@@ -59,6 +59,17 @@ class PlatformRoleResource extends Resource
     public const BUILTIN_ROLE = 'super_admin';
 
     /**
+     * Roles whose names are referenced from code. They can't be renamed
+     * or deleted; only super_admin also has its permissions locked.
+     */
+    public const LOCKED_NAMES = ['super_admin', 'manager'];
+
+    public static function isLockedName(?Role $record): bool
+    {
+        return $record !== null && in_array($record->name, self::LOCKED_NAMES, true);
+    }
+
+    /**
      * Permission groups shown on the role edit form. Order matters — sections
      * render top-to-bottom in this order. The `platform.*` group is omitted on
      * purpose: those permissions are reserved for super_admin.
@@ -98,7 +109,7 @@ class PlatformRoleResource extends Resource
     public static function canDelete($record): bool
     {
         return auth()->user()?->isSuperAdmin()
-            && $record->name !== self::BUILTIN_ROLE;
+            && ! self::isLockedName($record);
     }
 
     /**
@@ -119,9 +130,9 @@ class PlatformRoleResource extends Resource
                             ->required()
                             ->maxLength(255)
                             ->unique(ignoreRecord: true)
-                            ->disabled(fn (?Role $record) => $record?->name === self::BUILTIN_ROLE)
-                            ->helperText(fn (?Role $record) => $record?->name === self::BUILTIN_ROLE
-                                ? 'The super_admin role name is locked — it\'s referenced from code.'
+                            ->disabled(fn (?Role $record) => self::isLockedName($record))
+                            ->helperText(fn (?Role $record) => self::isLockedName($record)
+                                ? "The {$record->name} role name is locked — it's referenced from code."
                                 : 'Use a short identifier (lowercase, no spaces) — e.g. "agent", "qa_lead".'),
                         Forms\Components\ColorPicker::make('color')
                             ->label('Display color')
@@ -210,7 +221,7 @@ class PlatformRoleResource extends Resource
             ->actions([
                 EditAction::make(),
                 DeleteAction::make()
-                    ->visible(fn (Role $record) => $record->name !== self::BUILTIN_ROLE),
+                    ->visible(fn (Role $record) => ! self::isLockedName($record)),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

@@ -58,7 +58,7 @@ class PortalBranding extends Page implements HasForms
 
     public static function canAccess(): bool
     {
-        return auth()->user()?->isSuperAdmin() ?? false;
+        return auth()->user()?->canManagePlatform() ?? false;
     }
 
     public function mount(): void

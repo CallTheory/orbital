@@ -21,7 +21,7 @@ class CheckRole
         $user = $request->user();
         abort_unless($user, 401);
 
-        if ($user->isSuperAdmin()) {
+        if ($user->canManagePlatform()) {
             return $next($request);
         }
 

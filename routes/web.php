@@ -17,6 +17,7 @@ use App\Http\Controllers\MetricsController;
 use App\Http\Controllers\Oidc\OidcDiscoveryController;
 use App\Http\Controllers\Oidc\OidcJwksController;
 use App\Http\Controllers\Oidc\OidcUserinfoController;
+use App\Http\Controllers\WelcomeController;
 use App\Models\Orchestration;
 use App\Support\Release;
 use Illuminate\Support\Facades\Route;
@@ -42,6 +43,12 @@ Route::get('/', function () {
 
     return redirect('/portal');
 })->name('home');
+
+// Welcome email "Set your password" link (signed; see WelcomeNotification).
+Route::middleware(['signed', 'throttle:20,1'])->group(function () {
+    Route::get('/welcome/{user}/{hash}', [WelcomeController::class, 'show'])->name('welcome.show');
+    Route::post('/welcome/{user}/{hash}', [WelcomeController::class, 'store'])->name('welcome.store');
+});
 
 // Impersonation — super-admin only
 Route::middleware(['auth', config('jetstream.auth_session')])->group(function () {

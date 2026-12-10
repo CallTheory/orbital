@@ -220,6 +220,83 @@ class User extends Authenticatable implements FilamentUser
         }
     }
 
+    public const ROLE_SUPER_ADMIN = 'super_admin';
+
+    public const ROLE_MANAGER = 'manager';
+
+    /**
+     * Check if this user holds the team-less manager role.
+     */
+    public function isManager(): bool
+    {
+        return $this->hasPlatformRole(self::ROLE_MANAGER);
+    }
+
+    /**
+     * Can this user run the business side of the platform — clients,
+     * staff, orchestrations, AI agents, call history — across every
+     * client? True for super admins and managers.
+     *
+     * The technical side (trunks, SIP proxy, failover, Platform and
+     * Telephony Settings, TLS, system tools, roles) stays behind
+     * isSuperAdmin().
+     */
+    public function canManagePlatform(): bool
+    {
+        return $this->hasPlatformRole(self::ROLE_SUPER_ADMIN, self::ROLE_MANAGER);
+    }
+
+    /**
+     * May this user edit, delete or reset the account of $target?
+     * Super admins can manage anyone; managers can manage staff and
+     * client users below them, but never another manager or a super
+     * admin — so a manager can't take over or lock out a higher account.
+     */
+    public function canManageUser(self $target): bool
+    {
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
+        if (! $this->isManager()) {
+            return false;
+        }
+
+        return ! $target->hasPlatformRole(self::ROLE_SUPER_ADMIN, self::ROLE_MANAGER);
+    }
+
+    /**
+     * Platform role names this user may hand out. Managers can't create
+     * managers or super admins.
+     *
+     * @param  array<int, string>  $roleNames
+     * @return array<int, string>
+     */
+    public function assignablePlatformRoles(array $roleNames): array
+    {
+        if ($this->isSuperAdmin()) {
+            return array_values($roleNames);
+        }
+
+        return array_values(array_diff($roleNames, [self::ROLE_SUPER_ADMIN, self::ROLE_MANAGER]));
+    }
+
+    /**
+     * Does the user hold any of these team-less (platform) roles?
+     */
+    public function hasPlatformRole(string ...$names): bool
+    {
+        $registrar = app(PermissionRegistrar::class);
+        $originalTeamId = $registrar->getPermissionsTeamId();
+
+        $registrar->setPermissionsTeamId(null);
+        try {
+            return $this->hasAnyRole($names);
+        } finally {
+            $registrar->setPermissionsTeamId($originalTeamId);
+        }
+    }
+
     /**
      * Does this user hold any team-less platform role?
      *
@@ -261,7 +338,8 @@ class User extends Authenticatable implements FilamentUser
     /**
      * Gate access to every Filament panel on the platform.
      *
-     *   admin    — super_admin only
+     *   admin    — super_admin and manager (technical pages inside it
+     *              check isSuperAdmin() themselves)
      *   operator — any team-less platform role (super_admin, operator,
      *              supervisor, or whatever else is defined)
      *   portal   — users who belong to at least one real client team.
@@ -277,7 +355,7 @@ class User extends Authenticatable implements FilamentUser
     public function canAccessPanel(Panel $panel): bool
     {
         return match ($panel->getId()) {
-            'admin' => $this->isSuperAdmin(),
+            'admin' => $this->canManagePlatform(),
             'operator' => $this->hasAnyPlatformRole(),
             'portal' => $this->belongsToAnyTenant(),
             default => false,

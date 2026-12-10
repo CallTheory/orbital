@@ -68,7 +68,7 @@ class OrchestrationController extends Controller
      */
     public function index(Team $client): JsonResponse
     {
-        abort_unless(request()->user()?->isSuperAdmin(), 403);
+        abort_unless(request()->user()?->canManagePlatform(), 403);
 
         app(ChannelTriggerSeeder::class)->ensureBootstrap($client);
 
@@ -116,7 +116,7 @@ class OrchestrationController extends Controller
      */
     public function show(Orchestration $orchestration): JsonResponse
     {
-        abort_unless(request()->user()?->isSuperAdmin(), 403);
+        abort_unless(request()->user()?->canManagePlatform(), 403);
 
         $client = $orchestration->team;
         $isShared = $orchestration->isShared();
@@ -378,7 +378,7 @@ class OrchestrationController extends Controller
      */
     public function testStep(Request $request, Orchestration $orchestration, PostCallActions $actions): JsonResponse
     {
-        abort_unless($request->user()?->isSuperAdmin(), 403);
+        abort_unless($request->user()?->canManagePlatform(), 403);
 
         $data = $request->validate([
             'intake_goal_key' => ['required', Rule::in(PostCallActions::ACTION_KEYS)],

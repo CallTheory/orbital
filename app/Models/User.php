@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
+use Laravel\Fortify\Fortify;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Jetstream\HasProfilePhoto;
 use Laravel\Jetstream\HasTeams;
@@ -75,6 +77,30 @@ class User extends Authenticatable implements FilamentUser
      * (client switcher, portal, Filament user menu's Jetstream
      * fallback path).
      */
+    /**
+     * The otpauth:// URL behind the 2FA QR code.
+     *
+     * Fortify labels the entry with `app.name`; we label it with the
+     * site's hostname (e.g. orbital.example.com) so someone with
+     * several Orbital sites — or several accounts — can tell the codes
+     * apart in their authenticator app.
+     */
+    public function twoFactorQrCodeUrl()
+    {
+        return app(TwoFactorAuthenticationProvider::class)->qrCodeUrl(
+            self::twoFactorIssuer(),
+            $this->{Fortify::username()},
+            Fortify::currentEncrypter()->decrypt($this->two_factor_secret)
+        );
+    }
+
+    public static function twoFactorIssuer(): string
+    {
+        $host = parse_url((string) config('app.url'), PHP_URL_HOST);
+
+        return is_string($host) && $host !== '' ? $host : (string) config('app.name');
+    }
+
     protected function defaultProfilePhotoUrl(): string
     {
         return app(LocalAvatarGenerator::class)

@@ -319,6 +319,7 @@ class ClientResource extends Resource
                                         Forms\Components\TextInput::make('voicemail_transcription_config.api_key')
                                             ->label('API key')
                                             ->password()
+                                            ->notALogin()
                                             ->revealable()
                                             ->helperText('Stored encrypted. Rotate by replacing the value here.')
                                             ->visible(fn (Get $get) => in_array(

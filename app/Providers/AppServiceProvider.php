@@ -9,6 +9,7 @@ use App\Models\Passport\FirstPartyClient;
 use App\Models\RoutingRule;
 use App\Models\SipTrunk;
 use App\Models\User;
+use App\Notifications\PasswordResetMail;
 use App\Observers\QuotaObserver;
 use App\Observers\StaffExtensionObserver;
 use App\Observers\TelephonyObserver;
@@ -21,9 +22,11 @@ use App\Services\Bootstrap\Bootstrappers\S3BucketBootstrapper;
 use App\Services\Bootstrap\Bootstrappers\SsoSecretsBootstrapper;
 use App\Services\Bootstrap\BootstrapRegistry;
 use App\Services\Clients\ClientPermissionGatekeeper;
+use Filament\Forms\Components\TextInput;
 use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -50,6 +53,27 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->registerBootstrappers();
+
+        // Password reset email in the platform's own name and wording.
+        ResetPassword::toMailUsing(PasswordResetMail::build(...));
+
+        // A masked field that is NOT the signed-in user's own password —
+        // an API key, a SIP secret, someone else's password. Without
+        // this, password managers offer to fill the admin's login into
+        // it or pop "save password?" on every settings save.
+        // `new-password` stops browsers autofilling; the data-* flags
+        // are what 1Password, LastPass, Bitwarden and Dashlane honour.
+        TextInput::macro('notALogin', function (): TextInput {
+            /** @var TextInput $this */
+            return $this
+                ->autocomplete('new-password')
+                ->extraInputAttributes([
+                    'data-1p-ignore' => 'true',
+                    'data-lpignore' => 'true',
+                    'data-bwignore' => 'true',
+                    'data-form-type' => 'other',
+                ], merge: true);
+        });
 
         // SendGrid over its web API (Laravel has no built-in transport
         // for it). The key is read when the mailer is first used, so a

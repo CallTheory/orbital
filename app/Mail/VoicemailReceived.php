@@ -42,7 +42,7 @@ class VoicemailReceived extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'emails.voicemail-received',
+            markdown: 'emails.voicemail-received',
             with: [
                 'voicemail' => $this->voicemail,
                 'team' => $this->voicemail->team,

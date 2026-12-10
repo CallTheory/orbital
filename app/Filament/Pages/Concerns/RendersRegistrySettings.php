@@ -351,7 +351,7 @@ trait RendersRegistrySettings
             'password' => Forms\Components\TextInput::make($name)
                 ->password()
                 ->revealable()
-                ->autocomplete('new-password'),
+                ->notALogin(),
             'email' => Forms\Components\TextInput::make($name)->email(),
             'url' => Forms\Components\TextInput::make($name)->url(),
             'number' => Forms\Components\TextInput::make($name)->numeric(),

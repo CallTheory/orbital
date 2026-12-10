@@ -286,16 +286,63 @@
            whatever hex the admin saved on AvailabilityReason.dot_color
            is rendered directly on the element. */
     }
+    /* Chrome keeps its native select chrome (system arrow, light
+       popup with unreadable options in dark mode) unless appearance
+       is reset, so draw our own chevron and give the popup an explicit
+       color-scheme and option colors per mode. */
     .orbital-availability-select {
-        background: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        background-color: transparent;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%236b7280'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z' clip-rule='evenodd'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right center;
+        background-size: 1rem 1rem;
         border: 0;
-        color: inherit;
+        border-radius: 0;
+        box-shadow: none;
+        color: var(--gray-900);
+        color-scheme: light;
         font: inherit;
         font-size: 0.875rem;
         font-weight: 500;
+        line-height: 1.25rem;
         cursor: pointer;
-        padding: 0 0.25rem;
+        margin: 0;
+        padding: 0 1.25rem 0 0.25rem;
         outline: none;
+    }
+    .dark .orbital-availability-select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%239ca3af'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z' clip-rule='evenodd'/%3E%3C/svg%3E");
+        color: var(--gray-100);
+        color-scheme: dark;
+    }
+    .orbital-availability-select option {
+        background-color: #fff;
+        color: var(--gray-900);
+    }
+    .dark .orbital-availability-select option {
+        background-color: var(--gray-900);
+        color: var(--gray-100);
+    }
+    .orbital-availability-label:focus-within {
+        border-color: var(--primary-500);
+        box-shadow: 0 0 0 1px var(--primary-500);
+    }
+
+    /* 2FA recovery codes box (Security page). */
+    .orbital-code-box {
+        background: var(--gray-50);
+        border: 1px solid var(--gray-200);
+        border-radius: 0.5rem;
+        color: var(--gray-900);
+        padding: 1rem;
+    }
+    .dark .orbital-code-box {
+        background: var(--gray-800);
+        border-color: var(--gray-700);
+        color: var(--gray-100);
     }
 
     /* Card-footer action row. Used by /admin/setup cards (and any

@@ -43,7 +43,7 @@ class ClientInvitationMail extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'emails.client-invitation',
+            markdown: 'emails.client-invitation',
             with: [
                 'invitation' => $this->invitation,
                 'client' => $this->invitation->team,

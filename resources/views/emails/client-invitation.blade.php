@@ -2,38 +2,22 @@
     $inviterLine = $inviter?->name
         ? "{$inviter->name} has invited you"
         : "You've been invited";
+    $brand = config('app.name');
 @endphp
-<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><title>Invitation to {{ $client->name }}</title></head>
-<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #1f2937; line-height: 1.6; max-width: 560px; margin: 0 auto; padding: 32px;">
-    <h2 style="color: #111827; margin: 0 0 16px;">You've been invited to {{ $client->name }}</h2>
+<x-mail::message>
+# You've been invited to {{ $client->name }}
 
-    <p style="margin: 0 0 16px;">
-        {{ $inviterLine }} to join <strong>{{ $client->name }}</strong> on Orbital.
-    </p>
+{{ $inviterLine }} to join **{{ $client->name }}** on {{ $brand }}.
 
-    <p style="margin: 0 0 24px;">
-        Click the button below to accept. If you don't have an Orbital
-        account yet, we'll create one for you in the same step —
-        there's no separate signup.
-    </p>
+Click the button below to accept. If you don't have an account yet, we'll create one for you in the same step — there's no separate signup.
 
-    <p style="text-align: center; margin: 32px 0;">
-        <a href="{{ $acceptUrl }}" style="display: inline-block; background: #2563eb; color: #fff; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 600;">
-            Accept invitation
-        </a>
-    </p>
+<x-mail::button :url="$acceptUrl">
+Accept invitation
+</x-mail::button>
 
-    <p style="font-size: 13px; color: #6b7280; margin-top: 24px;">
-        Or copy this link into your browser:<br>
-        <a href="{{ $acceptUrl }}" style="color: #2563eb; word-break: break-all;">{{ $acceptUrl }}</a>
-    </p>
+This invitation expires {{ $invitation->expires_at?->toFormattedDateString() ?? 'soon' }}. If you weren't expecting this email, you can safely ignore it.
 
-    <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 24px 0;">
-    <p style="font-size: 12px; color: #9ca3af;">
-        This invitation expires {{ $invitation->expires_at?->toFormattedDateString() ?? 'soon' }}.
-        If you weren't expecting this email, you can safely ignore it.
-    </p>
-</body>
-</html>
+<x-slot:subcopy>
+If the button doesn't work, copy this link into your browser: <span class="break-all">[{{ $acceptUrl }}]({{ $acceptUrl }})</span>
+</x-slot:subcopy>
+</x-mail::message>

@@ -31,6 +31,13 @@ class ManagerRoleTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // The SIP proxy and TLS pages only exist on sites that run
+        // Kamailio and manage their own certificates. Turn both on so
+        // these tests measure the role, not the site's .env (CI's
+        // .env.example has both off).
+        config(['telephony.kamailio.enabled' => true, 'tls.enabled' => true]);
+
         $this->seed(PermissionCatalogSeeder::class);
         $this->seed(SuperAdminRoleSeeder::class);
     }

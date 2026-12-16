@@ -144,10 +144,11 @@ class SessionMessageWriter
     {
         $note = self::SESSION_NOTE_PREFIX.$state->session_key;
 
-        $existing = Message::withoutGlobalScopes()
-            ->where('team_id', $state->team_id)
-            ->where('notes', $note)
-            ->first();
+        $existing = $this->messageFor($state);
+
+        // Lazy: the builder walks the orchestration through
+        // PostCallActions, which itself depends on this writer.
+        $attributes['summary'] = app(MessageSummaryBuilder::class)->build($state);
 
         if ($existing) {
             // A message already written as complete is never downgraded
@@ -166,6 +167,17 @@ class SessionMessageWriter
             'agent_persona_id' => $state->agent_persona_id,
             'notes' => $note,
         ]);
+    }
+
+    /**
+     * The message already written for this session, if any.
+     */
+    public function messageFor(CallSessionState $state): ?Message
+    {
+        return Message::withoutGlobalScopes()
+            ->where('team_id', $state->team_id)
+            ->where('notes', self::SESSION_NOTE_PREFIX.$state->session_key)
+            ->first();
     }
 
     /**

@@ -45,6 +45,7 @@ class Message extends Model
         'caller_name',
         'caller_phone',
         'reason',
+        'summary',
         'status',
         'urgency',
         'notes',

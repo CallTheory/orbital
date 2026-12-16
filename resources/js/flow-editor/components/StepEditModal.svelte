@@ -10,7 +10,7 @@
     import StepTestPanel from './StepTestPanel.svelte';
 
     // Steps Orbital runs after the call, which can be tried from here.
-    const TESTABLE = ['send_email', 'web_call'];
+    const TESTABLE = ['send_email', 'web_call', 'save_summary'];
 
     let {
         flow,

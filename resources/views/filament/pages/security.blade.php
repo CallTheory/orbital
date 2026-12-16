@@ -112,8 +112,8 @@
                     </p>
 
                     @if ($showingRecoveryCodes && ! empty($tfa['recovery_codes']))
-                        <div style="background: rgb(249 250 251); padding: 1rem; border-radius: 0.5rem; border: 1px solid rgb(229 231 235);">
-                            <div style="font-size: 0.75rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; color: rgb(107 114 128);">
+                        <div class="orbital-code-box">
+                            <div class="orbital-text-muted" style="font-size: 0.75rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em;">
                                 Recovery codes
                             </div>
                             <div style="margin-top: 0.5rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; font-family: ui-monospace, monospace; font-size: 0.875rem;">
@@ -164,6 +164,11 @@
             </x-slot>
 
             <form wire:submit="updatePassword" class="orbital-form-stack">
+                {{-- Lets password managers file the new password under
+                     this account instead of guessing (or prompting for
+                     a username). Hidden, never submitted. --}}
+                <input type="text" name="username" value="{{ auth()->user()->email }}" autocomplete="username" readonly hidden aria-hidden="true" tabindex="-1">
+
                 <div class="orbital-form-field">
                     <label>Current password</label>
                     <x-filament::input.wrapper>

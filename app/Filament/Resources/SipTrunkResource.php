@@ -69,6 +69,7 @@ class SipTrunkResource extends Resource
                 Forms\Components\TextInput::make('username'),
                 Forms\Components\TextInput::make('password')
                     ->password()
+                    ->notALogin()
                     ->revealable(),
                 Forms\Components\Toggle::make('register')
                     ->helperText('Whether to send SIP REGISTER to this trunk'),

@@ -144,6 +144,7 @@ class ExtensionResource extends Resource
                 Forms\Components\TextInput::make('sip_password')
                     ->label('SIP Password')
                     ->password()
+                    ->notALogin()
                     ->revealable()
                     ->required(),
                 Forms\Components\TextInput::make('context')

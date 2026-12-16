@@ -139,6 +139,7 @@ class UsersResource extends Resource
                                         ->dehydrated(false),
                                     Forms\Components\TextInput::make('password')
                                         ->password()
+                                        ->notALogin()
                                         ->helperText('Leave blank to generate a random password.')
                                         ->dehydrated(fn ($state) => filled($state))
                                         ->revealable(),
@@ -174,6 +175,7 @@ class UsersResource extends Resource
                                     Forms\Components\TextInput::make('softphone_password')
                                         ->label('SIP Password')
                                         ->password()
+                                        ->notALogin()
                                         ->revealable()
                                         ->disabled()
                                         ->dehydrated(false)

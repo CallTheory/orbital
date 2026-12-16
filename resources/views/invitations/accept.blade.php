@@ -20,7 +20,7 @@
         label { display: block; font-size: 0.875rem; font-weight: 500; margin-top: 1rem; margin-bottom: 0.25rem; color: #374151; }
         input { width: 100%; padding: 0.6rem 0.8rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 1rem; box-sizing: border-box; }
         input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
-        input[disabled] { background: #f3f4f6; color: #6b7280; }
+        input[disabled], input[readonly] { background: #f3f4f6; color: #6b7280; }
         button { margin-top: 1.5rem; width: 100%; padding: 0.75rem; background: #2563eb; color: #fff; border: 0; border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; }
         button:hover { background: #1d4ed8; }
         .error { margin-top: 1rem; padding: 0.75rem 1rem; background: #fef2f2; border-left: 4px solid #ef4444; color: #7f1d1d; font-size: 0.875rem; }
@@ -66,9 +66,9 @@
             <form method="POST" action="{{ route('invitation.accept', ['token' => $invitation->token]) }}">
                 @csrf
                 <label>Email</label>
-                <input type="email" value="{{ $invitation->email }}" disabled>
+                <input type="email" name="email" value="{{ $invitation->email }}" autocomplete="username" readonly>
                 <label>Password</label>
-                <input type="password" name="password" required autofocus>
+                <input type="password" name="password" autocomplete="current-password" required autofocus>
                 <button type="submit">Sign in &amp; accept</button>
             </form>
         @else
@@ -78,13 +78,13 @@
             <form method="POST" action="{{ route('invitation.accept', ['token' => $invitation->token]) }}">
                 @csrf
                 <label>Email</label>
-                <input type="email" value="{{ $invitation->email }}" disabled>
+                <input type="email" name="email" value="{{ $invitation->email }}" autocomplete="username" readonly>
                 <label>Your name</label>
-                <input type="text" name="name" value="{{ old('name') }}" required autofocus>
+                <input type="text" name="name" value="{{ old('name') }}" autocomplete="name" required autofocus>
                 <label>Set a password</label>
-                <input type="password" name="password" required minlength="8">
+                <input type="password" name="password" autocomplete="new-password" required minlength="8">
                 <label>Confirm password</label>
-                <input type="password" name="password_confirmation" required>
+                <input type="password" name="password_confirmation" autocomplete="new-password" required>
                 <button type="submit">Create account &amp; accept</button>
             </form>
         @endif

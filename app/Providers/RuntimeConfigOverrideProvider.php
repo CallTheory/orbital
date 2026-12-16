@@ -66,6 +66,7 @@ class RuntimeConfigOverrideProvider extends ServiceProvider
         // ServiceProvider::boot() method runs — including Filament's.
         $this->app->booting(function (): void {
             $this->applyOverrides();
+            $this->applyBrandName();
         });
     }
 
@@ -142,6 +143,31 @@ class RuntimeConfigOverrideProvider extends ServiceProvider
      * unwrap JSON first and then decrypt when the registry flags the
      * key as secret.
      */
+    /**
+     * Every user-facing "app name" is the platform name.
+     *
+     * Laravel's stock emails, 2FA labels and notification sign-offs read
+     * `app.name`, which falls back to "Laravel" because no deployment
+     * sets APP_NAME. The platform name is what the operator actually
+     * set (Platform Settings → Branding), so it wins. The cache prefix
+     * and session cookie read the APP_NAME env directly, not this
+     * config value, so existing sessions and caches are untouched.
+     */
+    protected function applyBrandName(): void
+    {
+        $brand = trim((string) config('orbital.platform_name'));
+        if ($brand === '') {
+            $brand = 'Orbital';
+        }
+
+        config()->set('app.name', $brand);
+
+        $fromName = trim((string) config('mail.from.name'));
+        if ($fromName === '' || $fromName === 'Laravel') {
+            config()->set('mail.from.name', $brand);
+        }
+    }
+
     protected function decode(string $key, mixed $raw): mixed
     {
         if (is_string($raw)) {

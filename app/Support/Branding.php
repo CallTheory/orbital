@@ -61,6 +61,25 @@ final class Branding
             ?? asset('images/orbital-icon.png');
     }
 
+    /**
+     * Logo for the top of every email: the uploaded light-mode logo
+     * (emails render on a white background), else the dark one, else
+     * null so the header shows the platform name as text. The bundled
+     * Orbital logo is used only while the platform is still called
+     * Orbital — a renamed site never sends Orbital's logo.
+     */
+    public static function emailLogoUrl(): ?string
+    {
+        $uploaded = self::url('orbital.platform_logo_light') ?? self::url('orbital.platform_logo_dark');
+        if ($uploaded !== null) {
+            return $uploaded;
+        }
+
+        return config('orbital.platform_name', 'Orbital') === 'Orbital'
+            ? asset('images/orbital-logo-light.png')
+            : null;
+    }
+
     // ─── Portal logo ──────────────────────────────────────────────
 
     public static function portalLogoLightUrl(): string

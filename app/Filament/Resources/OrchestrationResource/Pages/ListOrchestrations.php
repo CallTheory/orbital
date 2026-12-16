@@ -29,7 +29,7 @@ class ListOrchestrations extends ListRecords
                 ->label('Create Platform Orchestration')
                 ->icon('heroicon-o-globe-alt')
                 ->color('info')
-                ->visible(fn () => auth()->user()?->isSuperAdmin() ?? false)
+                ->visible(fn () => auth()->user()?->canManagePlatform() ?? false)
                 ->schema(fn (Schema $schema): Schema => $schema->components([
                     Forms\Components\TextInput::make('name')
                         ->required()

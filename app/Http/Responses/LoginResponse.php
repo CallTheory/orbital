@@ -42,7 +42,7 @@ class LoginResponse implements LoginResponseContract
             return '/login';
         }
 
-        if (method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin()) {
+        if (method_exists($user, 'canManagePlatform') && $user->canManagePlatform()) {
             return '/admin';
         }
 

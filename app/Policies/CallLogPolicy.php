@@ -15,7 +15,7 @@ class CallLogPolicy
 {
     public function viewAny(User $user): bool
     {
-        if ($user->isSuperAdmin()) {
+        if ($user->canManagePlatform()) {
             return true;
         }
 
@@ -24,7 +24,7 @@ class CallLogPolicy
 
     public function view(User $user, CallLog $record): bool
     {
-        if ($user->isSuperAdmin()) {
+        if ($user->canManagePlatform()) {
             return true;
         }
 
@@ -51,7 +51,7 @@ class CallLogPolicy
 
     public function export(User $user): bool
     {
-        if ($user->isSuperAdmin()) {
+        if ($user->canManagePlatform()) {
             return true;
         }
 

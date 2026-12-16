@@ -45,7 +45,7 @@ class CallSessionController extends Controller
         // owning team (or super-admin).
         $user = $request->user();
         if ($user && ! $this->isWorker($request)) {
-            $isSuperAdmin = method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin();
+            $isSuperAdmin = method_exists($user, 'canManagePlatform') && $user->canManagePlatform();
             if (! $isSuperAdmin && (int) $user->current_team_id !== (int) $state->team_id) {
                 abort(403, 'Session belongs to a different team.');
             }

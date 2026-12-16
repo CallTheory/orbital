@@ -59,7 +59,7 @@ class AvailabilityReasonResource extends Resource
 
     public static function canAccess(): bool
     {
-        return auth()->user()?->isSuperAdmin() ?? false;
+        return auth()->user()?->canManagePlatform() ?? false;
     }
 
     public static function form(Schema $schema): Schema

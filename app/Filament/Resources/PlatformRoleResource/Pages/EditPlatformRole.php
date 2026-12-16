@@ -21,7 +21,7 @@ class EditPlatformRole extends EditRecord
     {
         return [
             Actions\DeleteAction::make()
-                ->visible(fn () => $this->record->name !== PlatformRoleResource::BUILTIN_ROLE),
+                ->visible(fn () => ! PlatformRoleResource::isLockedName($this->record)),
         ];
     }
 
@@ -32,7 +32,7 @@ class EditPlatformRole extends EditRecord
      */
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        if ($this->record->name === PlatformRoleResource::BUILTIN_ROLE) {
+        if (PlatformRoleResource::isLockedName($this->record)) {
             unset($data['name']);
         }
 

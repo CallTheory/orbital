@@ -29,7 +29,7 @@ class QuotaObserver
         }
 
         // Super-admins bypass.
-        if ($user->isSuperAdmin()) {
+        if ($user->canManagePlatform()) {
             return;
         }
 

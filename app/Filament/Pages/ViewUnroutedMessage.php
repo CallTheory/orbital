@@ -37,7 +37,7 @@ class ViewUnroutedMessage extends Page
 
     public static function canAccess(): bool
     {
-        return auth()->user()?->isSuperAdmin() ?? false;
+        return auth()->user()?->canManagePlatform() ?? false;
     }
 
     public function mount(int $messageId): void

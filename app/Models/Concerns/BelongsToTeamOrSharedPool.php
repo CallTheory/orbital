@@ -55,7 +55,7 @@ trait BelongsToTeamOrSharedPool
             // Super-admins bypass the scope entirely — same as
             // the base BelongsToTeam trait. They drill into
             // specific clients via explicit query filters.
-            if ($user->isSuperAdmin()) {
+            if ($user->canManagePlatform()) {
                 return;
             }
 
@@ -93,7 +93,7 @@ trait BelongsToTeamOrSharedPool
 
             if (! $model->team_id && auth()->check()) {
                 $user = auth()->user();
-                if (! $user->isSuperAdmin() && $user->currentTeam) {
+                if (! $user->canManagePlatform() && $user->currentTeam) {
                     $model->team_id = $user->currentTeam->id;
                 }
             }
@@ -113,7 +113,7 @@ trait BelongsToTeamOrSharedPool
     public static function withoutTeamScope(): Builder
     {
         $user = auth()->user();
-        abort_unless($user?->isSuperAdmin(), 403, 'Cross-client queries are super-admin only.');
+        abort_unless($user?->canManagePlatform(), 403, 'Cross-client queries are for super admins and managers only.');
 
         return static::query()->withoutGlobalScope('team');
     }

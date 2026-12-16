@@ -7,6 +7,7 @@ namespace App\Filament\Resources\UsersResource\Pages;
 use App\Filament\Resources\UsersResource;
 use App\Models\Team;
 use App\Models\User;
+use App\Notifications\WelcomeNotification;
 use App\Services\Clients\ClientProvisioner;
 use App\Services\Telephony\PlatformExtensionAllocator;
 use Filament\Actions;
@@ -64,6 +65,23 @@ class EditUser extends EditRecord
                         ->title("Allocated extension {$ext->number}")
                         ->send();
                     $this->refreshFormData(['softphone_extension', 'softphone_username', 'softphone_password']);
+                }),
+
+            Actions\Action::make('sendWelcomeEmail')
+                ->label('Send welcome email')
+                ->icon('heroicon-o-envelope-open')
+                ->color('gray')
+                ->requiresConfirmation()
+                ->modalHeading('Send a welcome email?')
+                ->modalDescription(fn (): string => "Emails {$this->record->email} a link to choose their own password. The link lasts ".WelcomeNotification::LINK_DAYS.' days and stops working once they set a password.')
+                ->modalSubmitActionLabel('Send')
+                ->action(function (): void {
+                    $this->record->notify(new WelcomeNotification(auth()->user()?->name));
+
+                    Notification::make()
+                        ->title("Welcome email sent to {$this->record->email}")
+                        ->success()
+                        ->send();
                 }),
 
             Actions\Action::make('sendPasswordReset')
@@ -204,7 +222,8 @@ class EditUser extends EditRecord
     protected function afterSave(): void
     {
         $roleName = $this->form->getRawState()['role'] ?? null;
-        if ($roleName) {
+        if ($roleName && $roleName !== UsersResource::platformRoleFor($this->record)) {
+            UsersResource::authorizeRoleAssignment($roleName);
             UsersResource::assignPlatformRole($this->record, $roleName);
         }
     }

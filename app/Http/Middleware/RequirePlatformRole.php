@@ -23,7 +23,7 @@ class RequirePlatformRole
         $user = $request->user();
         abort_unless($user, 401);
 
-        if ($user->isSuperAdmin() || $user->hasAnyPlatformRole()) {
+        if ($user->canManagePlatform() || $user->hasAnyPlatformRole()) {
             return $next($request);
         }
 
